@@ -1,0 +1,1458 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小米新人入职成长平台 - 电脑无暇版</title>
+    <style>
+        :root {
+            --mi-orange: #ff6700;
+            --mi-orange-hover: #e55d00;
+            --mi-orange-light: #fff3eb;
+            --bg-color: #f0f2f5;
+            --text-main: #1e293b;
+            --text-sub: #64748b;
+            --glass-bg: rgba(255, 255, 255, 0.95);
+            --glass-border: rgba(255, 255, 255, 0.6);
+            --glass-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+            --success: #10b981;
+            --danger: #ef4444;
+            --level-color: #8b5cf6;
+            --vertex-ai: #4285f4;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", Roboto, sans-serif;
+            background: linear-gradient(135deg, #e0eafc 0%, #cfdef3 100%);
+            color: var(--text-main);
+            display: flex; justify-content: center; align-items: center;
+            min-height: 100vh; overflow: hidden;
+            
+            /* 全局背景底图 */
+            background-color: #87CEEB; 
+            background-image: url('bg.jpg'); 
+            background-size: cover; 
+            background-position: center bottom; 
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+        }
+
+        /* ================= 开场视频 & 海报层 ================= */
+        #intro-screen {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background-color: #87CEEB;
+            background-image: url('intro-bg.jpg'); 
+            background-size: cover;
+            background-position: center center;
+            background-repeat: no-repeat;
+            z-index: 99999;
+            display: flex; justify-content: center; align-items: center; flex-direction: column;
+            transition: opacity 0.8s ease-in-out, background 0.8s ease;
+        }
+        #intro-video {
+            width: 100%; height: 100%; object-fit: contain; position: absolute; top: 0; left: 0;
+            display: none;
+        }
+        #play-intro-btn {
+            position: absolute; bottom: 15vh; 
+            z-index: 2; padding: 20px 60px; font-size: 28px; border-radius: 50px;
+            animation: pulse 1.5s infinite; cursor: pointer;
+            background: linear-gradient(135deg, #ff8a33, #ff6700); color: #fff; 
+            border: 3px solid rgba(255,255,255,0.8); font-weight: bold;
+            box-shadow: 0 10px 40px rgba(255,103,0,0.6);
+        }
+        #play-intro-btn:hover { transform: scale(1.05); }
+        #skip-intro-btn {
+            position: absolute; top: 30px; right: 30px; z-index: 2;
+            background: rgba(255,255,255,0.2); color: #fff; border: 1px solid rgba(255,255,255,0.5); padding: 10px 20px; border-radius: 20px;
+            cursor: pointer; display: none; font-size: 14px; transition: 0.3s; backdrop-filter: blur(5px);
+        }
+        #skip-intro-btn:hover { background: rgba(255,255,255,0.4); }
+        #start-learning-btn {
+            position: absolute; bottom: 12vh; z-index: 2; padding: 20px 60px; font-size: 28px; border-radius: 50px;
+            background: linear-gradient(135deg, #ff8a33, #ff6700); color: #fff; border: 3px solid rgba(255,255,255,0.8); font-weight: bold; cursor: pointer;
+            box-shadow: 0 15px 40px rgba(255,103,0,0.6); display: none; animation: popIn 0.5s ease-out, pulse 2s infinite 1s;
+        }
+
+        /* 主容器 - 电脑端宽屏视觉铺展 */
+        #app {
+            width: 1400px; height: 90vh; min-height: 780px;
+            background: rgba(255, 255, 255, 0.85); 
+            backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px);
+            border: 1px solid var(--glass-border); border-radius: 24px;
+            box-shadow: var(--glass-shadow); display: flex; overflow: hidden;
+        }
+
+        /* ================= 左侧导航与哞哞 ================= */
+        .sidebar {
+            width: 320px; background: rgba(255, 255, 255, 0.5);
+            border-right: 1px solid var(--glass-border);
+            display: flex; flex-direction: column; padding: 30px 20px; z-index: 10;
+        }
+
+        .logo-area { display: flex; align-items: center; gap: 15px; margin-bottom: 25px; padding-left: 10px;}
+        .logo-area img { width: 48px; height: 48px; border-radius: 16px; object-fit: cover; filter: drop-shadow(0 4px 8px rgba(255,103,0,0.3)); }
+        .logo-area h1 { font-size: 24px; font-weight: 900; color: var(--mi-orange); letter-spacing: 1px;}
+
+        .moumou-container {
+            background: rgba(255, 255, 255, 0.9); border: 2px solid var(--mi-orange-light); border-radius: 20px;
+            padding: 20px; text-align: center; margin-bottom: 20px;
+            box-shadow: 0 8px 20px rgba(255,103,0,0.05); transition: 0.3s; position: relative;
+            cursor: pointer;
+        }
+        .moumou-container:hover { transform: translateY(-5px); box-shadow: 0 12px 25px rgba(255,103,0,0.1); }
+        .moumou-avatar { font-size: 65px; cursor: pointer; user-select: none; animation: float 3s ease-in-out infinite; display: inline-block; line-height: 1; position: relative;}
+        .moumou-equip { position: absolute; top: -10px; right: -10px; font-size: 30px; transform: rotate(15deg); display: none; }
+        
+        .moumou-dialogue {
+            background: var(--mi-orange-light); padding: 12px 15px; border-radius: 12px;
+            font-size: 14px; color: #d35400; font-weight: bold; line-height: 1.5;
+            margin-top: 15px; position: relative; text-align: left;
+        }
+        .moumou-dialogue::before {
+            content: ''; position: absolute; top: -10px; left: 50%; transform: translateX(-50%);
+            border-width: 0 10px 10px 10px; border-style: solid; border-color: transparent transparent var(--mi-orange-light) transparent;
+        }
+
+        .nav-menu { display: flex; flex-direction: column; gap: 6px; flex: 1; overflow-y: auto; padding-right: 5px;}
+        .nav-menu::-webkit-scrollbar { width: 4px; }
+        .nav-menu::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .nav-item {
+            padding: 14px 20px; border-radius: 16px; font-size: 16px; font-weight: bold;
+            color: var(--text-sub); cursor: pointer; transition: all 0.3s;
+            display: flex; align-items: center; gap: 12px; border: 1px solid transparent;
+        }
+        .nav-item:hover { background: rgba(255,255,255,0.9); color: var(--mi-orange); padding-left: 25px; border-color: var(--mi-orange-light); }
+        .nav-item.active { background: var(--mi-orange); color: #fff; box-shadow: 0 4px 15px rgba(255,103,0,0.3); }
+
+        .user-mini-stat {
+            margin-top: 15px; background: rgba(255,255,255,0.8); padding: 15px 20px; border-radius: 16px;
+            display: flex; justify-content: space-between; align-items: center; border: 1px solid rgba(255,255,255,0.5);
+        }
+
+        /* ================= 右侧主内容区 ================= */
+        .main-content {
+            flex: 1; position: relative; overflow-y: auto; overflow-x: hidden;
+            padding: 40px 50px; background: rgba(255,255,255,0.3);
+        }
+        .main-content::-webkit-scrollbar { width: 8px; }
+        .main-content::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 4px; }
+        
+        .view-section { display: none; animation: fadeIn 0.4s ease-out; }
+        .view-section.active { display: block; }
+
+        .page-title { font-size: 28px; font-weight: 900; color: var(--text-main); margin-bottom: 30px; display: flex; align-items: center; gap: 10px; }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #ff8a33, #ff6700); color: #fff;
+            border: none; padding: 16px 32px; border-radius: 16px; font-size: 18px;
+            font-weight: 900; cursor: pointer; transition: all 0.2s; box-shadow: 0 8px 20px rgba(255,103,0,0.3);
+        }
+        .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 12px 25px rgba(255,103,0,0.4); }
+        .btn-primary:disabled { background: #cbd5e1; cursor: not-allowed; box-shadow: none; transform: none; }
+        .btn-secondary { background: rgba(255,255,255,0.9); border: 2px solid var(--mi-orange); color: var(--mi-orange); padding: 12px 24px; border-radius: 12px; font-weight: bold; cursor: pointer; transition: 0.2s; font-size: 16px;}
+        .btn-secondary:hover { background: var(--mi-orange-light); }
+        .btn-ai { background: linear-gradient(135deg, #4285f4, #9b72cb); border: none; color: #fff; padding: 12px 24px; border-radius: 12px; font-weight: bold; cursor: pointer; transition: 0.2s; box-shadow: 0 5px 15px rgba(66, 133, 244, 0.3);}
+        .btn-ai:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(66, 133, 244, 0.4); }
+
+        .grid-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 25px; }
+        .card { background: rgba(255,255,255,0.85); backdrop-filter: blur(10px); border-radius: 20px; padding: 30px; box-shadow: 0 4px 15px rgba(0,0,0,0.03); transition: 0.3s; border: 1px solid rgba(255,255,255,0.5); position: relative; }
+        .card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0,0,0,0.08); }
+
+        /* ================= 首页 Home ================= */
+        .home-banner {
+            background: linear-gradient(135deg, var(--mi-orange) 0%, #ff8a33 100%);
+            border-radius: 24px; padding: 45px; color: #fff; margin-bottom: 30px;
+            display: flex; justify-content: space-between; align-items: center; box-shadow: 0 15px 30px rgba(255,103,0,0.2); position: relative; overflow: hidden;
+        }
+        .home-banner h1 { font-size: 38px; margin-bottom: 15px; z-index: 2; position: relative;}
+        .task-item { display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.6); padding: 15px 20px; border-radius: 12px; margin-bottom: 15px; border: 1px solid rgba(255,255,255,0.8);}
+
+        /* ================= 闯关挑战 Intro ================= */
+        .mode-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-top: 30px;}
+        .mode-card { text-align: center; padding: 50px 30px; border-radius: 24px; background: rgba(255,255,255,0.9); border: 2px solid transparent; cursor: pointer; transition: 0.3s; box-shadow: 0 10px 30px rgba(0,0,0,0.05); position: relative; overflow: hidden;}
+        .mode-card:hover { border-color: var(--mi-orange); transform: translateY(-5px); box-shadow: 0 15px 40px rgba(255,103,0,0.15); background: #fff;}
+        .mode-card.ai-mode:hover { border-color: var(--vertex-ai); box-shadow: 0 15px 40px rgba(66, 133, 244, 0.15);}
+        .secret-btn { position: absolute; top: 20px; right: 20px; font-size: 24px; cursor: pointer; opacity: 0.2; transition: 0.3s;}
+        .secret-btn:hover { opacity: 1; transform: scale(1.2) rotate(15deg); }
+
+        /* ================= 经典游戏进行中 ================= */
+        .game-header { display: flex; justify-content: space-between; margin-bottom: 20px; align-items: center; }
+        .level-badge { background: var(--level-color); color: #fff; padding: 8px 16px; border-radius: 20px; font-weight: bold; font-size: 15px; }
+        .props-bar { display: flex; gap: 10px; }
+        .prop-btn { background: rgba(255,255,255,0.9); border: 1px solid rgba(255,255,255,0.5); border-radius: 12px; padding: 8px 15px; cursor: pointer; font-weight: bold; display: flex; align-items: center; gap: 5px; transition: 0.2s;}
+        .prop-btn:hover { background: #fff; border-color: var(--mi-orange); color: var(--mi-orange); }
+        .game-container { background: rgba(255,255,255,0.95); border-radius: 24px; padding: 50px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); min-height: 550px; display: flex; flex-direction: column; position: relative;}
+        .game-progress { height: 10px; background: #e2e8f0; border-radius: 5px; margin-bottom: 40px; overflow: hidden; }
+        .game-progress-bar { height: 100%; background: var(--mi-orange); width: 0%; transition: 0.4s ease-out; }
+        .q-title { font-size: 24px; font-weight: 900; margin-bottom: 30px; line-height: 1.6; }
+        .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; }
+        .opt-btn { background: #f8fafc; border: 2px solid #e2e8f0; padding: 25px 20px; border-radius: 16px; font-size: 18px; font-weight: bold; text-align: left; cursor: pointer; transition: 0.2s; color: var(--text-main); }
+        .opt-btn:hover { border-color: var(--mi-orange); background: #fff; transform: translateY(-3px); box-shadow: 0 8px 20px rgba(255,103,0,0.1); }
+        .opt-btn.correct { background: #ecfdf5 !important; border-color: var(--success) !important; color: #065f46 !important; }
+        .opt-btn.wrong { background: #fef2f2 !important; border-color: var(--danger) !important; color: #991b1b !important; }
+        .opt-btn.disabled { opacity: 0.4; pointer-events: none; }
+
+        /* L2/L3 增强实操框 */
+        .l2-step-indicator { display: flex; gap: 15px; margin-bottom: 40px; }
+        .l2-dot { flex: 1; height: 8px; background: #e2e8f0; border-radius: 4px; transition: 0.3s; }
+        .l2-dot.active { background: var(--mi-orange); }
+        .l2-dot.done { background: var(--success); }
+        .interactive-board { background: #f8fafc; border: 2px dashed #cbd5e1; border-radius: 20px; padding: 40px; text-align: center; min-height: 350px; display: flex; flex-direction: column; justify-content: center; align-items: center;}
+        .board-cards { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; margin-top: 20px;}
+        .action-card { background: #fff; border: 2px solid #e2e8f0; border-radius: 16px; padding: 20px; cursor: pointer; font-weight: bold; font-size: 18px; transition: 0.2s; width: 250px; box-shadow: 0 4px 10px rgba(0,0,0,0.03); }
+        .action-card:hover { border-color: var(--mi-orange); color: var(--mi-orange); transform: translateY(-3px); box-shadow: 0 8px 20px rgba(255,103,0,0.1); }
+
+        .scenario-box { background: linear-gradient(135deg, #1e293b, #0f172a); color: #fff; padding: 30px; border-radius: 16px; font-size: 20px; margin-bottom: 30px; border-left: 8px solid var(--mi-orange); line-height: 1.6;}
+        .app-dock { display: flex; gap: 20px; justify-content: center; margin-bottom: 30px; flex-wrap: wrap;}
+        .app-icon { width: 110px; height: 110px; background: #fff; border-radius: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 40px; cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.05); transition: 0.2s; border: 2px solid #e2e8f0; }
+        .app-icon:hover { transform: translateY(-5px); border-color: var(--mi-orange); box-shadow: 0 8px 25px rgba(255,103,0,0.15);}
+        .app-icon span { font-size: 14px; font-weight: bold; margin-top: 10px; color: var(--text-main); }
+        .sequence-tray { background: #f1f5f9; min-height: 100px; border-radius: 16px; display: flex; gap: 15px; padding: 20px; align-items: center; justify-content: center; border: 2px dashed #cbd5e1; margin-bottom: 20px;}
+        .seq-item { background: var(--mi-orange); color: #fff; padding: 12px 24px; border-radius: 12px; font-weight: bold; font-size: 18px; animation: popIn 0.3s; display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 10px rgba(255,103,0,0.3);}
+
+        /* ================= AI陪练模式 ================= */
+        .chat-box { background: rgba(255,255,255,0.85); border-radius: 20px; padding: 30px; height: 450px; overflow-y: auto; display: flex; flex-direction: column; gap: 20px; border: 1px solid rgba(255,255,255,0.5); margin-bottom: 20px;}
+        .msg-row { display: flex; gap: 15px; max-width: 80%; animation: fadeIn 0.3s; }
+        .msg-row.right { margin-left: auto; flex-direction: row-reverse; }
+        .msg-avatar { font-size: 40px; }
+        .msg-bubble { padding: 15px 20px; border-radius: 16px; font-size: 16px; line-height: 1.6; font-weight: bold;}
+        .msg-row.left .msg-bubble { background: #fff; border: 1px solid #e2e8f0; border-top-left-radius: 0; color: var(--text-main); box-shadow: 0 4px 10px rgba(0,0,0,0.02);}
+        .msg-row.right .msg-bubble { background: var(--mi-orange); color: #fff; border-top-right-radius: 0; box-shadow: 0 4px 10px rgba(255,103,0,0.2);}
+        
+        .chat-img { width: 120px; height: 120px; object-fit: cover; border-radius: 12px; margin-top: 10px; display: block; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        
+        .chat-options { display: flex; gap: 15px; flex-wrap: wrap; justify-content: center; }
+        .chat-opt-btn { background: #fff; border: 2px solid var(--vertex-ai); color: var(--vertex-ai); padding: 12px 24px; border-radius: 20px; font-weight: bold; cursor: pointer; transition: 0.2s; font-size: 16px;}
+        .chat-opt-btn:hover { background: var(--vertex-ai); color: #fff; transform: translateY(-2px); box-shadow: 0 5px 15px rgba(66, 133, 244, 0.2);}
+
+        /* ================= 隐藏关卡 ================= */
+        #view-areyouok .card { background: linear-gradient(135deg, #1e293b, #000); color: #fff; border: 2px solid var(--mi-orange); }
+
+        /* ================= 游戏结束复盘 (Ending) ================= */
+        .ai-report { background: rgba(255,255,255,0.95); border-radius: 24px; padding: 50px 60px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+        .team-cow-img { width: 350px; border-radius: 20px; margin: 0 auto 25px; display: block; box-shadow: 0 10px 25px rgba(0,0,0,0.15); transform: rotate(-2deg); transition: 0.3s; border: 6px solid #fff; }
+        .team-cow-img:hover { transform: rotate(0deg) scale(1.03); box-shadow: 0 15px 35px rgba(0,0,0,0.2); }
+        .report-stats { display: flex; justify-content: center; gap: 40px; margin: 30px 0; }
+        .r-stat { background: #f8fafc; padding: 20px 30px; border-radius: 20px; min-width: 180px; border: 1px solid #e2e8f0; }
+        .r-stat span { display: block; font-size: 40px; font-weight: 900; color: var(--text-main); margin-bottom: 5px;}
+
+        /* ================= 个人档案 Profile ================= */
+        .profile-header { display: flex; gap: 30px; align-items: center; background: rgba(255,255,255,0.9); padding: 40px; border-radius: 24px; margin-bottom: 30px; box-shadow: 0 4px 15px rgba(0,0,0,0.03); position: relative; overflow: hidden;}
+        .p-avatar-wrapper { position: relative; width: 120px; height: 120px; }
+        .p-avatar { width: 100%; height: 100%; background: var(--mi-orange-light); border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 60px; box-shadow: 0 10px 20px rgba(255,103,0,0.1); position: relative; z-index: 2;}
+        .p-equip { position: absolute; top: -15px; right: -15px; font-size: 45px; z-index: 3; transform: rotate(15deg); display: none;}
+        .radar-container { width: 200px; height: 200px; margin: 0 auto; }
+        .badge-box { background: #f8fafc; border-radius: 16px; padding: 25px 10px; text-align: center; filter: grayscale(100%); opacity: 0.5; transition: 0.4s; border: 2px solid transparent; cursor: pointer; position: relative;}
+        .badge-box.unlocked { filter: grayscale(0%); opacity: 1; background: linear-gradient(135deg, #fff, var(--mi-orange-light)); border-color: var(--mi-orange); box-shadow: 0 5px 15px rgba(255,103,0,0.15); transform: scale(1.05);}
+        .badge-box .wear-btn { display: none; position: absolute; bottom: -12px; left: 50%; transform: translateX(-50%); background: var(--mi-orange); color: #fff; font-size: 13px; padding: 6px 15px; border-radius: 12px; font-weight: bold; box-shadow: 0 4px 10px rgba(255,103,0,0.3);}
+        .badge-box.unlocked:hover .wear-btn { display: block; }
+        .badge-box.equipped { border-color: var(--success); background: #ecfdf5; }
+
+        /* ================= 社区 Community ================= */
+        .post-card { background: rgba(255,255,255,0.9); border: 1px solid #e2e8f0; border-radius: 16px; padding: 25px; margin-bottom: 20px; transition: 0.3s; }
+        .post-card:hover { box-shadow: 0 8px 20px rgba(0,0,0,0.05); border-color: var(--mi-orange-light); }
+        .post-header { display: flex; align-items: center; gap: 15px; margin-bottom: 15px; }
+        .post-avatar { width: 45px; height: 45px; background: #f1f5f9; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 24px; }
+        .post-reply { background: #f8fafc; border-left: 4px solid var(--vertex-ai); padding: 15px 20px; border-radius: 12px; margin-top: 15px; font-size: 15px; line-height: 1.6; }
+        
+        /* ================= 装备库 KB ================= */
+        .kb-container { display: flex; gap: 30px; height: 600px; }
+        .kb-sidebar { width: 240px; background: rgba(255,255,255,0.9); border-radius: 20px; padding: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.03); display: flex; flex-direction: column; gap: 10px;}
+        .kb-cat { padding: 18px; border-radius: 12px; cursor: pointer; font-weight: bold; color: var(--text-sub); transition: 0.2s; font-size: 16px; border: 1px solid transparent;}
+        .kb-cat:hover { background: #f8fafc; color: var(--text-main); }
+        .kb-cat.active { background: var(--mi-orange-light); color: var(--mi-orange); border-color: #ffe0cc; }
+        .kb-list { flex: 1; overflow-y: auto; padding-right: 10px; display: flex; flex-direction: column; gap: 20px; }
+        .kb-item { background: rgba(255,255,255,0.9); padding: 30px; border-radius: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.03); transition: 0.3s; border-left: 6px solid transparent; cursor: pointer; border: 1px solid #f1f5f9; }
+        .kb-item:hover { transform: translateX(5px); border-left-color: var(--mi-orange); box-shadow: 0 8px 25px rgba(0,0,0,0.08);}
+
+        /* ================= 实用工具 Tools ================= */
+        .tool-card { text-align: left; padding: 40px; display: flex; flex-direction: column; }
+        #memo-input:focus { border-color: var(--mi-orange) !important; box-shadow: 0 0 0 3px rgba(255,103,0,0.1); }
+
+        /* ================= 排行榜 Rank ================= */
+        .rank-table { width: 100%; border-collapse: collapse; background: rgba(255,255,255,0.9); border-radius: 20px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        .rank-table th { background: #f8fafc; padding: 25px; text-align: left; font-weight: 900; color: var(--text-sub); font-size: 18px;}
+        .rank-table td { padding: 25px; border-bottom: 1px solid #f1f5f9; font-weight: bold; font-size: 18px;}
+        .rank-table tr:hover td { background: #f8fafc; }
+        .user-row td { background: var(--mi-orange-light) !important; color: var(--mi-orange); }
+
+        /* ================= 弹窗 ================= */
+        .modal-overlay { position: fixed; top:0; left:0; width:100vw; height:100vh; background: rgba(0,0,0,0.7); backdrop-filter: blur(8px); display: none; justify-content: center; align-items: center; z-index: 2000; }
+        .modal-content { background: #fff; border-radius: 24px; width: 800px; max-height: 85vh; padding: 50px; position: relative; animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); overflow-y: auto; }
+        .close-btn { position: absolute; top: 25px; right: 25px; font-size: 28px; cursor: pointer; color: #94a3b8; transition: 0.2s; width: 45px; height: 45px; display: flex; justify-content: center; align-items: center; border-radius: 50%; background: #f1f5f9;}
+        .close-btn:hover { background: #fee2e2; color: var(--danger); transform: rotate(90deg); }
+        
+        /* 游戏专属反馈弹窗 */
+        .game-fb-content { width: 450px; text-align: center; padding: 50px; box-shadow: 0 20px 50px rgba(0,0,0,0.2); }
+        #gfb-img { width: 160px; height: 160px; object-fit: cover; border-radius: 24px; margin: 0 auto 20px; box-shadow: 0 10px 20px rgba(0,0,0,0.1); display: none; }
+        
+        /* AI生成报告样式 */
+        .ai-report-box { background: linear-gradient(to bottom, #f0f4f8, #fff); border-radius: 20px; padding: 40px; border: 1px solid #e2e8f0; position: relative; overflow: hidden;}
+        .ai-typing-text { font-size: 16px; line-height: 1.8; color: var(--text-main); font-weight: bold; white-space: pre-wrap; border-right: 3px solid var(--vertex-ai); animation: blink 0.8s infinite;}
+
+        /* Toast 特别强化层级 */
+        .toast { position: fixed; top: 30px; left: 50%; transform: translateX(-50%); background: rgba(30,41,59,0.98); color: #fff; padding: 16px 35px; border-radius: 30px; font-weight: bold; font-size: 18px; opacity: 0; pointer-events: none; transition: 0.3s; z-index: 9999; box-shadow: 0 10px 40px rgba(0,0,0,0.3); display: flex; align-items: center; gap: 12px;}
+        .toast.show { opacity: 1; top: 60px; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes popIn { 0% { opacity: 0; transform: scale(0.8); } 100% { opacity: 1; transform: scale(1); } }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+        @keyframes blink { 50% { border-color: transparent; } }
+    </style>
+</head>
+<body>
+
+<!-- 引入全局各类音效控件 -->
+<audio id="success-sound" src="success.mp3" preload="auto"></audio>
+<audio id="fail-sound" src="fail.mp3" preload="auto"></audio>
+<audio id="victory-sound" src="victory.mp3" preload="auto"></audio>
+<audio id="click-sound" src="click.mp3" preload="auto"></audio> <!-- 新增全局点击音效 -->
+
+<!-- ================= 开场视频 & 海报层 ================= -->
+<div id="intro-screen">
+    <video id="intro-video" src="intro.mp4" playsinline></video>
+    <button id="play-intro-btn" onclick="playIntro()">🎬 点击进入小米世界</button>
+    <button id="skip-intro-btn" onclick="skipIntro()">跳过动画</button>
+    <button id="start-learning-btn" onclick="enterApp()">🚀 开始学习</button>
+</div>
+
+<div id="app">
+    <!-- 左侧导航 -->
+    <aside class="sidebar">
+        <div class="logo-area">
+            <img src="logo.jpg" onerror="this.onerror=null; this.src='https://s02.mifile.cn/assets/static/image/logo-mi2.png'" alt="MI">
+            <h1>哞的一声就出道</h1>
+        </div>
+
+        <div class="moumou-container" onclick="pokeMoumou()">
+            <div class="moumou-equip" id="side-equip"></div>
+            <div class="moumou-avatar" id="moumou-face">🐮</div>
+            <div class="moumou-dialogue" id="moumou-msg">嗨！打工人！我是专属AI向导哞哞~ 随时为你解答！哞~</div>
+        </div>
+
+        <nav class="nav-menu">
+            <div class="nav-item active" onclick="switchView('home')">🏠 派对首页</div>
+            <div class="nav-item" onclick="switchView('game-intro')">🎮 闯关挑战</div>
+            <div class="nav-item" onclick="switchView('profile')">🏆 成长档案</div>
+            <div class="nav-item" onclick="switchView('community')">💬 互助社区</div>
+            <div class="nav-item" onclick="switchView('tools')">📝 新人备忘录</div>
+            <div class="nav-item" onclick="switchView('kb')">📚 装备武器库</div>
+            <div class="nav-item" onclick="switchView('rank')">🔥 巅峰风云榜</div>
+            <div class="nav-item" onclick="switchView('shop')">🛒 积分补给站</div>
+        </nav>
+
+        <div class="user-mini-stat">
+            <div>
+                <div style="font-size: 12px; color: var(--text-sub); font-weight: bold;">当前积分</div>
+                <div style="color: var(--mi-orange); font-weight: 900; font-size: 20px;" id="mini-pts">0</div>
+            </div>
+            <div style="text-align: right;">
+                <div style="font-size: 12px; color: var(--text-sub); font-weight: bold;">连续打卡</div>
+                <div style="color: var(--success); font-weight: bold; font-size: 16px;">🔥 <span id="mini-streak">1</span> 天</div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- 右侧主内容 -->
+    <main class="main-content" id="main-content">
+        
+        <!-- 1. 首页 -->
+        <section id="view-home" class="view-section active">
+            <div class="home-banner">
+                <div style="z-index:2; position: relative;">
+                    <h1 id="home-greeting">宝子，欢迎来到小米世界！</h1>
+                    <p style="font-size: 20px; opacity: 0.9; margin-bottom: 25px; max-width: 600px; line-height: 1.6;">完成每日任务，解锁酷炫装备，冲击巅峰榜！</p>
+                    <button class="btn-primary" onclick="switchView('game-intro')" style="background: #fff; color: var(--mi-orange); font-size: 18px; padding: 16px 36px;">⚡ 开启今日挑战</button>
+                </div>
+                <div style="position: absolute; right: -20px; top: -20px; font-size: 180px; opacity: 0.2; transform: rotate(-15deg);">🚀</div>
+            </div>
+            <div class="grid-cards">
+                <div class="card">
+                    <h2 style="margin-bottom: 25px; display: flex; justify-content: space-between; align-items: center;">📝 每日悬赏 <button class="btn-secondary" style="padding: 6px 12px; font-size: 14px;" onclick="refreshTasks()">刷新</button></h2>
+                    <div id="task-list"></div>
+                </div>
+                <div class="card">
+                    <h2 style="margin-bottom: 25px;">🎖️ 我的战绩</h2>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px dashed #e2e8f0;">
+                        <span style="font-weight: bold; color: var(--text-sub); font-size: 18px;">当前段位</span>
+                        <span id="home-level" class="level-badge" style="font-size: 16px;">萌新菜鸟</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px dashed #e2e8f0;">
+                        <span style="font-weight: bold; color: var(--text-sub); font-size: 18px;">闯关总次数</span>
+                        <span id="home-plays" style="font-weight: 900; font-size: 24px; color: var(--text-main);">0</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span style="font-weight: bold; color: var(--text-sub); font-size: 18px;">平均正确率</span>
+                        <span id="home-acc" style="font-weight: 900; font-size: 24px; color: var(--success);">0%</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. 闯关引导页 -->
+        <section id="view-game-intro" class="view-section">
+            <div class="page-title">🎮 闯关挑战区</div>
+            <div class="mode-cards">
+                <div class="mode-card" onclick="startNewGame('classic')">
+                    <div class="secret-btn" onclick="event.stopPropagation(); unlockAreYouOk()">🔑</div>
+                    <div style="font-size: 70px; margin-bottom: 20px;">⚔️</div>
+                    <h2 style="font-size: 28px; margin-bottom: 15px;">经典排位赛</h2>
+                    <p style="color: var(--text-sub); line-height: 1.6; margin-bottom: 25px; font-weight: bold;">四大关卡全随机，沉浸式实操演练。<br>积分奖励最高！</p>
+                    <button class="btn-primary" style="width: 80%;">开始经典模式</button>
+                </div>
+                <div class="mode-card ai-mode" onclick="startNewGame('sparring')">
+                    <div style="font-size: 70px; margin-bottom: 20px;">🤖</div>
+                    <h2 style="font-size: 28px; margin-bottom: 15px; color: var(--vertex-ai);">AI 哞哞陪练</h2>
+                    <p style="color: var(--text-sub); line-height: 1.6; margin-bottom: 25px; font-weight: bold;">聊天对话式轻松闯关，全程AI智能解析。<br>无压力巩固知识！</p>
+                    <button class="btn-ai" style="width: 80%;">启动 AI 陪练</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. 经典游戏进行中 -->
+        <section id="view-game-play" class="view-section">
+            <div class="game-header">
+                <span id="ingame-level" class="level-badge" style="font-size: 18px; padding: 8px 16px;">Lv.1 基础百事通</span>
+                <div class="props-bar">
+                    <button class="prop-btn" onclick="useHint()">💡 提示卡 (<span id="prop-hint-cnt">0</span>)</button>
+                    <button class="prop-btn" onclick="useShield()">🛡️ 豁免卡 (<span id="prop-shield-cnt">0</span>)</button>
+                    <button class="btn-secondary" onclick="switchView('game-intro')">放弃挑战</button>
+                </div>
+            </div>
+            <div class="game-container">
+                <div class="game-progress"><div class="game-progress-bar" id="game-bar"></div></div>
+                <div id="game-stage" style="flex: 1; display: flex; flex-direction: column; justify-content: center;"></div>
+            </div>
+        </section>
+
+        <!-- 3.5 AI陪练模式 -->
+        <section id="view-sparring" class="view-section">
+            <div class="page-title" style="color: var(--vertex-ai);">🤖 AI 哞哞陪练模式</div>
+            <div class="chat-box" id="chat-box"></div>
+            <div class="chat-options" id="chat-options"></div>
+        </section>
+
+        <!-- 3.6 Are You OK 隐藏关卡 -->
+        <section id="view-areyouok" class="view-section">
+            <div class="card" style="text-align: center; padding: 60px; background: linear-gradient(135deg, #1e293b, #000); color: #fff; border: 2px solid var(--mi-orange);">
+                <div style="font-size: 80px; margin-bottom: 20px; animation: pulse 0.5s infinite alternate;">🎙️</div>
+                <h2 style="font-size: 40px; color: var(--mi-orange); margin-bottom: 20px;">Are You OK ?</h2>
+                <p style="font-size: 20px; line-height: 1.8; margin-bottom: 40px; color: #cbd5e1;">恭喜发现隐藏彩蛋关卡！<br>回答以下灵魂拷问，解锁专属【米粉勋章】！</p>
+                <div id="ayok-stage"></div>
+            </div>
+        </section>
+
+        <!-- 4. 游戏结束复盘 (Ending) -->
+        <section id="view-game-over" class="view-section">
+            <div class="ai-report">
+                <h2 style="font-size: 48px; color: var(--mi-orange); margin-bottom: 20px;">🎉 恭喜挑战完成！</h2>
+                
+                <img src="team.jpg" onerror="this.style.display='none'" alt="专业牛队" class="team-cow-img">
+
+                <p style="font-size: 22px; color: var(--text-sub); font-weight: bold; margin-bottom: 30px;">您的成长雷达数据已同步升级</p>
+                <div class="report-stats">
+                    <div class="r-stat"><span><span id="res-score">0</span></span>获得积分</div>
+                    <div class="r-stat"><span style="color: var(--success);" id="res-acc">0%</span>正确率</div>
+                </div>
+                <div style="display: flex; justify-content: center; gap: 30px; margin-top: 40px;">
+                    <button class="btn-primary" onclick="switchView('profile')" style="padding: 20px 50px; font-size: 20px;">查看档案 🏆</button>
+                    <button class="btn-secondary" onclick="switchView('game-intro')" style="padding: 20px 50px; font-size: 20px;">再来亿局 🔄</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. 个人档案 -->
+        <section id="view-profile" class="view-section">
+            <div class="profile-header">
+                <div class="p-avatar-wrapper">
+                    <div class="p-equip" id="prof-equip"></div>
+                    <div class="p-avatar" id="prof-avatar">👦</div>
+                </div>
+                <div class="p-info" style="flex:1;">
+                    <h2 id="prof-name" style="font-size: 32px; margin-bottom: 10px;">哞同学</h2>
+                    <div style="display: flex; gap: 15px; align-items: center;">
+                        <span class="p-level" id="prof-level" style="font-size: 18px; padding: 6px 14px;">萌新菜鸟</span>
+                        <span style="color: var(--text-sub); font-weight: bold; font-size: 16px;">累计积分：<span id="prof-pts" style="color:var(--mi-orange); font-size:20px;">0</span></span>
+                    </div>
+                </div>
+                <div style="width: 200px; text-align: center;">
+                    <div style="font-weight: bold; color: var(--text-sub); margin-bottom: 10px;">能力雷达图</div>
+                    <div class="radar-container" id="radar-chart"></div>
+                </div>
+            </div>
+
+            <div class="grid-cards">
+                <div class="card" style="grid-column: span 2;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h2 style="font-size: 24px;">🏅 角色装备墙 <span style="font-size:14px; color:var(--text-sub); font-weight:normal;">(点击穿戴)</span></h2>
+                        <button class="btn-ai" onclick="generateAIReport()">✨ 生成 AI 成长报告</button>
+                    </div>
+                    <div class="badge-wall" id="badge-wall" style="display: flex; gap: 20px; flex-wrap: wrap;"></div>
+                </div>
+                <div class="card">
+                    <h2 style="margin-bottom: 25px; font-size: 24px;">⭐ 装备收藏夹</h2>
+                    <div id="fav-list" style="display: flex; flex-direction: column; gap: 15px; overflow-y:auto; max-height: 250px; padding-right:10px;"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. 互助社区 Community -->
+        <section id="view-community" class="view-section">
+            <div class="page-title">💬 新人互助广场</div>
+            <div class="grid-cards" style="grid-template-columns: 2fr 1fr;">
+                <div>
+                    <div class="card" style="margin-bottom: 20px; padding: 20px; background: #f8fafc; border: 2px dashed var(--mi-orange-light);">
+                        <textarea id="comm-input" placeholder="遇到入职难题？在这里提问，AI 哞哞光速为你解答！" style="width: 100%; height: 80px; padding: 15px; border-radius: 12px; border: 1px solid #cbd5e1; font-size: 16px; font-family: inherit; resize: none; outline: none; margin-bottom: 15px;"></textarea>
+                        <div style="text-align: right;">
+                            <button class="btn-ai" onclick="askCommunity()">✨ 召唤 AI 解答</button>
+                        </div>
+                    </div>
+                    <div id="post-feed">
+                        <div class="post-card">
+                            <div class="post-header">
+                                <div class="post-avatar">👩</div>
+                                <div><div style="font-weight: bold; font-size: 16px;">迷茫的新人小白</div><div style="font-size: 12px; color: var(--text-sub);">10分钟前</div></div>
+                            </div>
+                            <div style="font-size: 18px; font-weight: bold; margin-bottom: 10px;">求问，26号之后入职，这个月还有工资拿吗？急！在线等！</div>
+                            <div class="post-reply">
+                                <span style="font-weight: bold; color: var(--vertex-ai);">🤖 AI 哞哞 官方解答：</span><br>
+                                宝子别慌！因为算薪周期的原因，26号及以后入职的新同学，当月的工资会顺延，<b>随着次月工资一起合并发放</b>哦！一分都不会少你的！哞~
+                            </div>
+                        </div>
+                        <div class="post-card">
+                            <div class="post-header">
+                                <div class="post-avatar">🧑</div>
+                                <div><div style="font-weight: bold; font-size: 16px;">打工狂人</div><div style="font-size: 12px; color: var(--text-sub);">2小时前</div></div>
+                            </div>
+                            <div style="font-size: 18px; font-weight: bold; margin-bottom: 10px;">同城去其他园区开会打车，能在“差旅”里面报销吗？</div>
+                            <div class="post-reply">
+                                <span style="font-weight: bold; color: var(--vertex-ai);">🤖 AI 哞哞 官方解答：</span><br>
+                                漏！大漏特漏！同城跨园区办事属于<b>【公出】</b>，需要在【公出申请】里提单。外地出差才走【差旅】系统哦！千万别搞混啦！哞~
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card" style="height: fit-content;">
+                    <h3 style="margin-bottom: 20px;">🔥 广场热搜</h3>
+                    <div style="display: flex; flex-direction: column; gap: 15px; font-weight: bold; color: var(--text-sub);">
+                        <div style="cursor: pointer; transition: 0.2s;" onmouseover="this.style.color='var(--mi-orange)'" onmouseout="this.style.color='var(--text-sub)'">1. 试用期有补充险吗？ <span style="color:var(--danger)">HOT</span></div>
+                        <div style="cursor: pointer; transition: 0.2s;" onmouseover="this.style.color='var(--mi-orange)'" onmouseout="this.style.color='var(--text-sub)'">2. 纸质合同丢了怎么办？</div>
+                        <div style="cursor: pointer; transition: 0.2s;" onmouseover="this.style.color='var(--mi-orange)'" onmouseout="this.style.color='var(--text-sub)'">3. 电脑坏了找谁修？</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 7. 备忘录 Tools -->
+        <section id="view-tools" class="view-section">
+            <div class="page-title">📝 新人备忘录</div>
+            <div class="card tool-card" style="height: 500px;">
+                <div style="font-size: 50px; margin-bottom: 15px; text-align: center;">📝</div>
+                <h3 style="text-align: center; margin-bottom: 10px; font-size: 24px;">我的入职备忘录</h3>
+                <p style="color: var(--text-sub); font-size: 16px; margin-bottom: 20px; text-align: center;">好记性不如烂笔头，随时记录待办事项与灵感！</p>
+                <textarea id="memo-input" placeholder="在这里写下你的待办事项、学习心得或灵感...&#10;比如：明天记得去服务中心领临时工卡~" style="flex: 1; width: 100%; padding: 20px; border-radius: 16px; border: 2px solid #cbd5e1; font-size: 18px; font-family: inherit; resize: none; outline: none; margin-bottom: 20px; transition: border-color 0.3s;"></textarea>
+                <div style="text-align: center;">
+                    <button class="btn-primary" onclick="saveMemo()" style="width: 300px; padding: 15px; font-size: 20px;">💾 保存笔记</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 8. 装备库 KB -->
+        <section id="view-kb" class="view-section">
+            <div class="page-title">📚 新手装备武器库</div>
+            <div class="kb-container">
+                <div class="kb-sidebar" id="kb-cats"></div>
+                <div class="kb-list" id="kb-list"></div>
+            </div>
+        </section>
+
+        <!-- 9. 排行榜 Rank -->
+        <section id="view-rank" class="view-section">
+            <div class="page-title" style="justify-content: space-between;">
+                <div>🔥 巅峰风云榜</div>
+                <div style="font-size: 18px; background: var(--mi-orange-light); color: var(--mi-orange); padding: 10px 20px; border-radius: 12px;">我的排名：第 <span id="my-rank-pos" style="font-weight: 900; font-size: 24px;">--</span> 名</div>
+            </div>
+            <table class="rank-table">
+                <thead>
+                    <tr>
+                        <th width="15%">排名</th>
+                        <th width="35%">玩家昵称</th>
+                        <th width="20%">当前段位</th>
+                        <th width="15%">平均正确率</th>
+                        <th width="15%">总积分</th>
+                    </tr>
+                </thead>
+                <tbody id="rank-tbody"></tbody>
+            </table>
+        </section>
+
+        <!-- 10. 商店与设置 -->
+        <section id="view-shop" class="view-section">
+            <div class="page-title">🛒 积分补给站 & 个人设置</div>
+            <div class="grid-cards" style="grid-template-columns: repeat(3, 1fr);">
+                <div class="card" style="text-align: center;">
+                    <div style="font-size: 60px; margin-bottom: 15px;">💡</div>
+                    <h3 style="margin-bottom: 10px;">智能提示卡</h3>
+                    <button class="btn-secondary" onclick="buyItem('hint', 50)">50 积分兑换</button>
+                </div>
+                <div class="card" style="text-align: center;">
+                    <div style="font-size: 60px; margin-bottom: 15px;">🛡️</div>
+                    <h3 style="margin-bottom: 10px;">错误豁免卡</h3>
+                    <button class="btn-secondary" onclick="buyItem('shield', 100)">100 积分兑换</button>
+                </div>
+                <div class="card" style="text-align: center;">
+                    <div style="font-size: 60px; margin-bottom: 15px;">😎</div>
+                    <h3 style="margin-bottom: 10px;">酷炫墨镜皮肤</h3>
+                    <button class="btn-secondary" id="btn-skin" onclick="buySkin()">500 积分兑换</button>
+                </div>
+            </div>
+            <div class="card" style="margin-top: 30px;">
+                <h3 style="margin-bottom: 20px;">⚙️ 个人信息修改</h3>
+                <div style="display: flex; gap: 20px; align-items: center;">
+                    <input type="text" id="name-input" placeholder="输入新的昵称" style="padding: 15px; border: 2px solid #e2e8f0; border-radius: 12px; font-size: 16px; outline: none; width: 300px;">
+                    <button class="btn-primary" onclick="updateName()">保存修改</button>
+                    <button class="btn-secondary" style="border-color: var(--danger); color: var(--danger); margin-left: auto;" onclick="resetData()">清空重置</button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<!-- ================= 弹窗 ================= -->
+<!-- 文档模态框 -->
+<div class="modal-overlay" id="doc-modal">
+    <div class="modal-content">
+        <div class="close-btn" onclick="closeModal('doc-modal')">✖</div>
+        <h2 id="doc-title" style="font-size: 32px; color: var(--mi-orange); margin-bottom: 20px;">标题</h2>
+        <div style="background: #f8fafc; padding: 20px; border-radius: 16px; margin-bottom: 30px; font-weight: bold; color: var(--text-sub); border-left: 6px solid var(--mi-orange);" id="doc-desc">简介</div>
+        <div id="doc-body" style="line-height: 1.8; font-size: 18px; margin-bottom: 40px;">内容</div>
+        <div style="text-align: center;"><button class="btn-primary" id="btn-fav" onclick="toggleFav()">⭐ 收藏本文档</button></div>
+    </div>
+</div>
+
+<!-- 游戏专属反馈弹窗 -->
+<div class="modal-overlay" id="game-feedback-modal" style="z-index: 1500; background: transparent;">
+    <div class="modal-content game-fb-content">
+        <img id="gfb-img" src="" alt="反馈">
+        <div id="gfb-icon" style="font-size: 80px; margin-bottom: 20px; display: none;">✅</div>
+        
+        <h2 id="gfb-title" style="font-size: 28px; margin-bottom: 15px;">回答正确！</h2>
+        <p id="gfb-msg" style="font-size: 16px; color: var(--text-sub); font-weight: bold; line-height: 1.6; margin-bottom: 30px;">解析说明</p>
+        <button class="btn-primary" id="gfb-next-btn" style="width: 100%;" onclick="closeFeedbackAndNext()">我知道了，下一题 ➡️</button>
+    </div>
+</div>
+
+<!-- AI 生成报告弹窗 -->
+<div class="modal-overlay" id="ai-modal" style="z-index: 2500;">
+    <div class="modal-content" style="width: 700px;">
+        <div class="close-btn" onclick="closeModal('ai-modal')" id="ai-close-btn" style="display:none;">✖</div>
+        <div class="ai-report-box" id="ai-report-content">
+            <div style="font-size: 24px; font-weight: 900; color: var(--vertex-ai); margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
+                <span style="font-size:30px;">✨</span> AI 智能成长分析
+            </div>
+            <div class="ai-typing-text" id="ai-typing-area">正在连接 AI 引擎分析您的潜能数据...</div>
+            <div id="ai-final-btns" style="display: none; margin-top: 30px; text-align: center;">
+                <button class="btn-primary" onclick="showToast('📸 报告已生成长图并保存至相册！')">保存并分享</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 全局Toast最顶层显示 -->
+<div class="toast" id="toast"><span>🔔</span> <span id="toast-msg">提示信息</span></div>
+
+<script>
+    /* ================= 音效/视频播放控制 ================= */
+    // ★ 新增全局 UI 点击音效播放函数 ★
+    function playClickSound() {
+        try { const audio = $('click-sound'); if(audio) { audio.currentTime = 0; audio.play().catch(e => console.log(e)); } } catch(e) {}
+    }
+    
+    // 全局事件代理：监听所有可点击元素的点击事件，触发音效
+    document.addEventListener('click', function(e) {
+        const isClickable = e.target.closest('button, .nav-item, .mode-card, .opt-btn, .action-card, .app-icon, .badge-box, .kb-cat, .kb-item, .moumou-container, .close-btn, .secret-btn, #play-intro-btn, #skip-intro-btn, #start-learning-btn');
+        if(isClickable) {
+            playClickSound();
+        }
+    });
+
+    function playSuccessSound() {
+        try { const audio = $('success-sound'); if(audio) { audio.currentTime = 0; audio.play().catch(e => console.log(e)); } } catch(e) {}
+    }
+    function playFailSound() {
+        try { const audio = $('fail-sound'); if(audio) { audio.currentTime = 0; audio.play().catch(e => console.log(e)); } } catch(e) {}
+    }
+    function playVictorySound() {
+        try { const audio = $('victory-sound'); if(audio) { audio.currentTime = 0; audio.play().catch(e => console.log(e)); } } catch(e) {}
+    }
+
+    // ================= 开场视频交互逻辑 ================= //
+    function playIntro() {
+        $('play-intro-btn').style.display = 'none';
+        
+        $('intro-screen').style.backgroundImage = 'none';
+        $('intro-screen').style.backgroundColor = '#000';
+        
+        const vid = $('intro-video');
+        vid.style.display = 'block';
+        $('skip-intro-btn').style.display = 'block';
+        
+        vid.play().catch(e => {
+            console.log("Video autoplay blocked or failed:", e);
+            skipIntro(); 
+        });
+        
+        vid.onended = () => { showStartLearning(); };
+    }
+
+    function skipIntro() {
+        $('intro-video').pause();
+        showStartLearning();
+    }
+
+    function showStartLearning() {
+        $('skip-intro-btn').style.display = 'none';
+        $('start-learning-btn').style.display = 'block';
+    }
+
+    function enterApp() {
+        $('intro-screen').style.opacity = '0';
+        setTimeout(() => {
+            $('intro-screen').style.display = 'none';
+            loadData(); 
+            switchView('home');
+        }, 800);
+    }
+
+    /* ================= 核心数据库 ================= */
+    const DB = {
+        level1: [
+            { q: "员工入职后，如果签署的是纸质劳动合同，应该怎么处理？", options: ["请妥善保管原件，系统无法下载", "系统会自动扫描备份可丢弃", "交给部门HR保管", "在内网随时下载"], ans: 0, desc: "纸质合同在系统无法下载电子版，务必妥善保管原件！" },
+            { q: "关于社保公积金，当月15日入职，什么时候开始缴纳？", options: ["入职当月开始缴纳", "次月开始缴纳", "转正后缴纳", "入职满三个月后"], ans: 0, desc: "当月15号前（含）入职，当月就开始交社保啦！" },
+            { q: "关于小米员工的补充商业保险，以下说法正确的是？", options: ["正式员工享有全面保障，且为子女配备补充险", "自己全额出钱购买", "满一年的老员工才有", "实习生也有重疾险"], ans: 0, desc: "福利超好，正式员工及子女都有补充险保障！" },
+            { q: "小米常规的薪资发放日是每月的哪一天？", options: ["每月5日", "每月10日", "每月15日", "月底"], ans: 0, desc: "每月5日发工资，遇节假日还会提前！" },
+            { q: "新员工如果是在当月26日入职，工资怎么发？", options: ["随次月工资合并发放", "当月单独发放", "顺延至第三个月", "发现金"], ans: 0, desc: "因算薪周期，26日及以后入职随次月合并发放。" },
+            { q: "专项附加扣除修改扣缴义务人，去哪里操作？", options: ["个人所得税APP", "小米办公APP", "HR服务台", "发邮件给财务"], ans: 0, desc: "个税操作都在国家官方【个人所得税APP】进行。" },
+            { q: "补充商业保险的小额理赔（<1万元），怎么办理？", options: ["直接微信在线申请", "必须去A3大厅线下办理", "找主管批", "打社保局电话"], ans: 0, desc: "小额（<1万）可直接在线申请，大额才需线下办理哦。" },
+            { q: "请假或者公出的最小单位是多少？", options: ["1小时", "0.5小时", "半天", "一天"], ans: 0, desc: "请假和公出的最小单位都是1小时，不能请半小时哦。" }
+        ],
+        level4: [
+            { q: "小米价值观的不变总纲是哪两个词？", options: ["真诚、热爱", "本分、平常心", "感动人心、价格厚道", "创新、极致"], ans: 0, desc: "真诚不欺人，热爱全心投入！" },
+            { q: "小米的愿景是什么？", options: ["和用户交朋友，做用户心中最酷的公司", "让全球每个人享受科技美好", "全球第一大智能手机厂商", "构建智能生态"], ans: 0, desc: "愿景是做最酷的公司！" },
+            { q: "“凭数据发言，拿结果说话”，体现了哪项准则？", options: ["结果导向", "主人翁精神", "工程师思维", "信任第一"], ans: 0, desc: "重视最终结果，鼓励勤劳更奖励功劳！" },
+            { q: "“决不为短期目标而牺牲公司长期价值”体现了什么精神？", options: ["主人翁精神", "坚韧乐观", "持续成长", "共创共识"], ans: 0, desc: "把公司的事当成自己的事，不让事情掉地上。" },
+            { q: "“敢想敢干。如果不敢想，一定做不到”是什么思维的体现？", options: ["工程师思维", "主人翁精神", "持续成长", "共创共识"], ans: 0, desc: "技术为本，持续做酷的产品！" },
+            { q: "遇到挫折时，你应该秉持哪种态度？", options: ["坚韧乐观，永远相信美好的事情即将发生", "及时止损", "抱怨资源不够", "保持沉默"], ans: 0, desc: "直面挑战，你一定比困难更强！" }
+        ],
+        areyouok: [
+            { q: "雷总出圈神曲《Are You OK》是在哪里的发布会上诞生的？", options: ["印度新德里", "中国北京", "美国纽约", "西班牙马德里"], ans: 0 },
+            { q: "小米经典的Slogan是？", options: ["永远相信美好的事情即将发生", "发烧到底", "科技以换壳为本", "充电5分钟通话2小时"], ans: 0 },
+            { q: "小米第一款手机的定价是多少？", options: ["1999元", "999元", "2999元", "1499元"], ans: 0 }
+        ],
+        kb: [
+            { id: 'k1', cat: '基础信息类', title: '📄 劳动合同查询与保管', desc: '电子与纸质合同处理规范', body: '<b>电子合同：</b><br>前往【小米文档管理系统】（内网），手机号认证登录后下载。<br>路径：首页-抄送我的-预览。<br><br><b>纸质合同：</b><br>HR完成盖章后会通知领取原件。<br><span style="color:#ef4444;">注意：纸质合同在系统无法下载电子版，请务必妥善保管！</span>' },
+            { id: 'k2', cat: '基础信息类', title: '💰 薪酬与个税全指南', desc: '发薪日、算薪周期及扣税方式', body: '<b>1. 薪资发放时间</b><br>每月5日发放上月薪资，遇节假日提前。<br><br><b>2. 特殊算薪周期</b><br>当月26日及以后入职的员工，当月工资随次月工资一起合并发放。<br><br><b>3. 专项附加扣除</b><br>需在首次发薪后，登录国家官方【个人所得税APP】变更扣缴义务人。' },
+            { id: 'k3', cat: '基础信息类', title: '🏥 五险一金与商业险', desc: '入职即享的专属健康保障', body: '<b>1. 社保公积金</b><br>15日之前（含）入职，入职当月开始缴纳；15日之后入职，次月缴纳。<br><br><b>2. 商业保险</b><br>正式员工拥有补充医疗险等全面保障，<b>且为子女配备了相应的补充医疗及意外险</b>。<br><br><b>3. 理赔</b><br>小额（<1万）在线申请；大额需前往科技园A3线下办理。' },
+            { id: 'k4', cat: '基础操作类', title: '💳 工卡办理标准流程', desc: '新人必须掌握的4大制卡步骤', body: '1. 接收小米办公或邮件的制卡提醒。<br>2. 凭短信通知，前往服务中心先领取<b>临时工卡</b>。<br>3. 根据系统提示，现场拍摄或上传五官清晰的正脸免冠照片。<br>4. 审核通过后，制作并领取正式工卡，刷卡绑定门禁。' },
+            { id: 'k5', cat: '工作台应用', title: '✈️ 差旅与公出的严格区分', desc: '不要搞错出行与报销的系统入口', body: '<b>【差旅】</b>：去外地出差。必须在【差旅】应用提单，定机酒，后在【小米报销】报销。<br><br><b>【公出】</b>：同城因公外出。仅需在【公出申请】中提单即可。' },
+            { id: 'k6', cat: '价值观学习', title: '🔥 小米八大核心准则', desc: '纯血小米人的思想指南', body: '<b>总纲：真诚、热爱</b><br><br>1. 和用户交朋友<br>2. 工程师思维（技术为本，敢想敢干）<br>3. 主人翁精神（不让事情掉地上）<br>4. 信任第一（坦诚沟通在桌面说）<br>5. 共创共识<br>6. 结果导向（拿结果说话）<br>7. 坚韧乐观（永远相信美好即将发生）<br>8. 持续成长（追求极致）' },
+            { id: 'k7', cat: '小米梗百科', title: '😎 内部黑话与热梗', desc: '助你一秒融入小米圈子', body: '<b>1. Are You OK：</b>雷总印度发布会神曲，小米乐观幽默文化的体现。<br><b>2. 1999：</b>梦开始的价格，小米第一代手机定价，代表极致性价比。<br><b>3. 科技园A区/大铁蛋：</b>小米科技园标志性建筑和打卡点。' }
+        ],
+        tasks: [
+            { id: 't1', name: '破冰行动', desc: '完成 1 次完整闯关', pts: 50, done: false },
+            { id: 't2', name: '学霸养成', desc: '单次经典闯关正确率达到 80%', pts: 100, done: false },
+            { id: 't3', name: '乐于助人', desc: '在社区召唤1次AI解答', pts: 30, done: false }
+        ],
+        mentors: ["学姐 小爱同学", "导师 铁蛋", "学长 雷总", "学长 卢总"]
+    };
+
+    /* ================= 状态管理 ================= */
+    let USER = {
+        name: "哞同学",
+        points: 300,
+        streak: 1,
+        lastLogin: new Date().toDateString(),
+        plays: 0,
+        totalQuestions: 0,
+        correctQuestions: 0,
+        favDocs: [],
+        inventory: { hint: 3, shield: 2 },
+        badges: [],
+        equip: null, 
+        skin: 'default',
+        radar: { basic: 40, card: 40, work: 40, value: 40 },
+        memo: ""
+    };
+
+    let GAME = {
+        mode: 'classic',
+        level: 1, score: 0, total: 10,
+        l1Qs: [], l4Qs: [], l1Idx: 0, l4Idx: 0,
+        shieldActive: false, l2Step: 1,
+        l3Sequence: [], l3Target: []
+    };
+
+    let MOCK_RANK = [
+        { name: "AreYouOK", level: "巅峰大师", acc: 98, pts: 8500 },
+        { name: "永远相信美好", level: "资深高手", acc: 92, pts: 6200 },
+        { name: "为发烧而生", level: "进阶玩家", acc: 85, pts: 3100 }
+    ];
+
+    const $ = id => document.getElementById(id);
+    function shuffle(arr) { return arr.slice().sort(() => Math.random() - 0.5); }
+    
+    function showToast(msg) {
+        $('toast-msg').innerText = msg;
+        $('toast').classList.add('show');
+        setTimeout(() => $('toast').classList.remove('show'), 3000);
+    }
+
+    function getTier(acc, plays) {
+        if(plays === 0) return "萌新菜鸟";
+        if(acc >= 90) return "巅峰大师";
+        if(acc >= 75) return "资深高手";
+        if(acc >= 60) return "进阶玩家";
+        return "萌新菜鸟";
+    }
+
+    function SafeSave() { 
+        try {
+            localStorage.setItem('xm_onboard_v21', JSON.stringify(USER)); 
+            updateUI(); 
+        } catch(e) { console.error("Save Error:", e); }
+    }
+    
+    function loadData() {
+        try {
+            const saved = localStorage.getItem('xm_onboard_v21');
+            if (saved) {
+                let parsed = JSON.parse(saved);
+                USER = { ...USER, ...parsed };
+                if(USER.lastLogin !== new Date().toDateString()) {
+                    USER.streak++; USER.lastLogin = new Date().toDateString();
+                    DB.tasks.forEach(t => t.done = false);
+                }
+                if(!USER.radar) USER.radar = { basic: 40, card: 40, work: 40, value: 40 };
+                if(!Array.isArray(USER.favDocs)) USER.favDocs = [];
+                if(!USER.memo) USER.memo = "";
+            }
+        } catch(e) { console.error("Load Error:", e); }
+        
+        try { updateUI(); } catch(e) {}
+        try { renderKB(); } catch(e) {}
+        try { renderTasks(); } catch(e) {}
+        try { renderRank(); } catch(e) {}
+        if($('memo-input')) $('memo-input').value = USER.memo;
+    }
+
+    function resetData() {
+        if(confirm("确定要清空数据重新开始吗？")) { localStorage.removeItem('xm_onboard_v21'); location.reload(); }
+    }
+
+    function updateName() {
+        const val = $('name-input').value.trim();
+        if(val && val.length <= 10) { 
+            USER.name = val; SafeSave(); renderRank(); 
+            showToast("✅ 昵称修改成功！");
+        } else {
+            showToast("❌ 昵称不能为空，且最多10个字符！");
+        }
+    }
+
+    function updateMoumou(text) {
+        $('moumou-msg').innerText = text; $('moumou-msg').style.animation = 'none';
+        setTimeout(() => $('moumou-msg').style.animation = 'pulse 0.3s', 10);
+    }
+    function pokeMoumou() {
+        const phrases = ["别戳啦！雷总看着呢！哞~", "长按我看看有没有惊喜？哞~", "今天也是元气满满的打工人！哞~"];
+        updateMoumou(phrases[Math.floor(Math.random() * phrases.length)]);
+    }
+
+    /* 隐藏彩蛋：长按哞哞 */
+    let pressTimer;
+    $('moumou-face').addEventListener('mousedown', () => { pressTimer = setTimeout(() => { showToast("🎁 触发隐藏彩蛋：积分+50！哞~"); USER.points+=50; SafeSave(); }, 1500); });
+    $('moumou-face').addEventListener('mouseup', () => clearTimeout(pressTimer));
+    $('moumou-face').addEventListener('mouseleave', () => clearTimeout(pressTimer));
+
+    /* ================= 视图路由 ================= */
+    function switchView(vId) {
+        document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+        const targetView = $('view-' + vId);
+        if(targetView) targetView.classList.add('active');
+        
+        document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+        const navMap = { 'home':0, 'game-intro':1, 'game-play':1, 'sparring':1, 'areyouok':1, 'game-over':1, 'profile':2, 'community':3, 'tools':4, 'kb':5, 'rank':6, 'shop':7 };
+        let navIdx = navMap[vId];
+        if (navIdx !== undefined && document.querySelectorAll('.nav-item')[navIdx]) {
+            document.querySelectorAll('.nav-item')[navIdx].classList.add('active');
+        }
+        
+        $('main-content').scrollTop = 0;
+        if(vId === 'profile') drawRadar();
+    }
+
+    /* ================= UI 更新 & 雷达图 ================= */
+    function updateUI() {
+        const acc = USER.totalQuestions === 0 ? 0 : Math.round((USER.correctQuestions / USER.totalQuestions) * 100);
+        const tier = getTier(acc, USER.plays);
+        
+        $('mini-pts').innerText = USER.points;
+        $('mini-streak').innerText = USER.streak;
+        $('home-greeting').innerText = `Hi, ${USER.name}！`;
+        $('home-level').innerText = tier;
+        $('home-plays').innerText = USER.plays;
+        $('home-acc').innerText = acc + '%';
+
+        $('prof-name').innerText = USER.name;
+        $('name-input').value = USER.name;
+        $('prof-level').innerText = tier;
+        $('prof-streak').innerText = USER.streak;
+        $('prof-pts').innerText = USER.points;
+
+        const isCool = USER.skin === 'cool';
+        $('prof-avatar').innerText = isCool ? '😎' : '👦';
+        $('moumou-face').innerText = isCool ? '😎' : '🐮';
+        if(isCool) { $('btn-skin').innerText = "已装备皮肤"; $('btn-skin').disabled = true; }
+
+        let badgesHtml = '';
+        const bList = [
+            {id:'b1', icon:'🐣', name:'初出茅庐', unlocked: USER.plays>=1},
+            {id:'b2', icon:'🎓', name:'学霸附体', unlocked: acc>=80 && USER.plays>=2},
+            {id:'b3', icon:'📚', name:'知识先锋', unlocked: USER.favDocs && USER.favDocs.length>=1},
+            {id:'b4', icon:'🎵', name:'米粉钢印', unlocked: USER.badges.includes('areyouok')}
+        ];
+        bList.forEach(b => {
+            let isEq = USER.equip === b.id;
+            badgesHtml += `<div class="badge-box ${b.unlocked?'unlocked':''} ${isEq?'equipped':''}" id="badge-ui-${b.id}">
+                <div style="font-size:45px;margin-bottom:10px;">${b.icon}</div>
+                <div style="font-weight:bold;font-size:14px;">${b.name}</div>
+                <div class="wear-btn">${isEq?'卸下':'佩戴'}</div>
+            </div>`;
+        });
+        $('badge-wall').innerHTML = badgesHtml;
+        
+        bList.forEach(b => {
+            let el = $(`badge-ui-${b.id}`);
+            if(el) { el.onclick = function() { equipBadge(b.id, b.unlocked); }; }
+        });
+        
+        if(USER.equip) {
+            let b = bList.find(x=>x.id===USER.equip);
+            $('prof-equip').innerText = b ? b.icon : '';
+            $('prof-equip').style.display = 'block';
+            $('side-equip').innerText = b ? b.icon : '';
+            $('side-equip').style.display = 'block';
+        } else {
+            $('prof-equip').style.display = 'none';
+            $('side-equip').style.display = 'none';
+        }
+
+        $('prop-hint-cnt').innerText = USER.inventory.hint;
+        $('prop-shield-cnt').innerText = USER.inventory.shield;
+        renderFavs();
+    }
+
+    function equipBadge(id, unlocked) {
+        if(!unlocked) return showToast("❌ 尚未解锁该徽章！");
+        if(USER.equip === id) { USER.equip = null; showToast("✅ 已卸下装备"); }
+        else { USER.equip = id; showToast("✅ 装备成功！"); }
+        SafeSave();
+    }
+
+    function drawRadar() {
+        const {basic, card, work, value} = USER.radar;
+        let map = (v) => 50 - (Math.min(100, Math.max(20, v)) / 100) * 40;
+        let p1 = `50,${map(basic)}`;       
+        let p2 = `${100-map(card)},50`;   
+        let p3 = `50,${100-map(work)}`;   
+        let p4 = `${map(value)},50`;      
+
+        $('radar-chart').innerHTML = `<svg viewBox="0 0 100 100" style="width:100%;height:100%; overflow:visible;">
+            <polygon points="50,10 90,50 50,90 10,50" fill="rgba(0,0,0,0.02)" stroke="#cbd5e1" stroke-dasharray="2,2"/>
+            <polygon points="50,30 70,50 50,70 30,50" fill="rgba(0,0,0,0.02)" stroke="#cbd5e1" stroke-dasharray="2,2"/>
+            <line x1="50" y1="10" x2="50" y2="90" stroke="#cbd5e1" stroke-dasharray="2,2"/>
+            <line x1="10" y1="50" x2="90" y2="50" stroke="#cbd5e1" stroke-dasharray="2,2"/>
+            <polygon points="${p1} ${p2} ${p3} ${p4}" fill="rgba(255,103,0,0.4)" stroke="#ff6700" stroke-width="2" style="transition:all 0.5s;"/>
+            <text x="50" y="5" font-size="8" text-anchor="middle" fill="#64748b" font-weight="bold">基础信息</text>
+            <text x="95" y="52" font-size="8" fill="#64748b" font-weight="bold">工卡实操</text>
+            <text x="50" y="99" font-size="8" text-anchor="middle" fill="#64748b" font-weight="bold">工作台</text>
+            <text x="5" y="52" font-size="8" text-anchor="end" fill="#64748b" font-weight="bold">价值观</text>
+        </svg>`;
+    }
+
+    /* ================= 游戏核心引擎 ================= */
+    function startNewGame(mode) {
+        GAME.mode = mode; GAME.score = 0; GAME.startTime = Date.now();
+        
+        if(mode === 'classic') {
+            GAME.level = 1; GAME.total = 10;
+            GAME.l1Qs = shuffle(DB.level1).slice(0, 4); 
+            GAME.l4Qs = shuffle(DB.level4).slice(0, 3); 
+            GAME.l1Idx = 0; GAME.l4Idx = 0;
+            switchView('game-play'); loadGameLevel();
+        } else if (mode === 'sparring') {
+            switchView('sparring'); initSparring();
+        }
+    }
+
+    function loadGameLevel() {
+        let cur = GAME.level===1 ? GAME.l1Idx : (GAME.level===2 ? 4+GAME.l2Step-1 : (GAME.level===3 ? 8 : 9+GAME.l4Idx));
+        $('game-bar').style.width = ((cur/12)*100) + '%';
+        $('game-stage').innerHTML = ''; GAME.shieldActive = false;
+
+        if (GAME.level === 1) renderL1();
+        else if (GAME.level === 2) renderL2();
+        else if (GAME.level === 3) renderL3();
+        else if (GAME.level === 4) renderL4();
+    }
+
+    function closeFeedbackAndNext() {
+        $('game-feedback-modal').style.display = 'none';
+        try {
+            if(GAME.level === 1) { 
+                if(GAME.l1Idx < GAME.l1Qs.length - 1) { GAME.l1Idx++; renderL1(); return; }
+                else { GAME.level = 2; loadGameLevel(); return; }
+            }
+            else if(GAME.level === 2) { 
+                GAME.level = 3; loadGameLevel(); return;
+            }
+            else if(GAME.level === 3) { 
+                GAME.level = 4; loadGameLevel(); return;
+            }
+            else if(GAME.level === 4) { 
+                if(GAME.l4Idx < GAME.l4Qs.length - 1) { GAME.l4Idx++; renderL4(); return; }
+                else { endGame(); return; }
+            }
+        } catch(e) {
+            endGame(); 
+        }
+    }
+
+    function showFB(isCorrect, title, msg, typeStr) {
+        if(!isCorrect && GAME.shieldActive) { 
+            isCorrect = true; title = "🛡️ 豁免成功！"; msg = "豁免卡生效！真实解析：" + msg; GAME.shieldActive = false; 
+        }
+        
+        if(isCorrect) {
+            GAME.score++;
+            if(typeStr) USER.radar[typeStr] = Math.min(100, USER.radar[typeStr] + 5);
+            if(Math.random() > 0.7) showToast(`💬 ${DB.mentors[Math.floor(Math.random()*DB.mentors.length)]}：这波操作很稳，赞！`);
+            playSuccessSound(); 
+        } else {
+            if(typeStr) USER.radar[typeStr] = Math.max(20, USER.radar[typeStr] - 2);
+            if(Math.random() > 0.7) showToast(`💬 ${DB.mentors[Math.floor(Math.random()*DB.mentors.length)]}：这题有点小坑，加油避开！`);
+            playFailSound(); 
+        }
+
+        let imgEl = $('gfb-img');
+        let iconEl = $('gfb-icon');
+        imgEl.src = isCorrect ? 'success.jpg' : 'fail.jpg';
+        
+        imgEl.onerror = function() {
+            this.style.display = 'none';
+            iconEl.style.display = 'block';
+            iconEl.innerText = isCorrect ? '✅' : '❌';
+        };
+        imgEl.style.display = 'block';
+        iconEl.style.display = 'none';
+
+        $('gfb-title').innerText = title;
+        $('gfb-title').style.color = isCorrect ? 'var(--success)' : 'var(--danger)';
+        $('gfb-msg').innerHTML = msg;
+        
+        if(GAME.level===4 && GAME.l4Idx===GAME.l4Qs.length-1) {
+            $('gfb-next-btn').innerText = "查看复盘 🏁";
+        }
+        else if(GAME.level===2 || GAME.level===3) {
+            $('gfb-next-btn').innerText = "下一关 ➡️";
+        }
+        else {
+            $('gfb-next-btn').innerText = "下一题 ➡️";
+        }
+        
+        $('game-feedback-modal').style.display = 'flex';
+    }
+
+    /* === L1 & L4 选择题 === */
+    function renderMCQ(qObj, lvlTitle, typeStr) {
+        $('ingame-level').innerText = lvlTitle;
+        let opts = shuffle(qObj.options.map((t, i) => ({t, isCorrect: i===qObj.ans})));
+        let html = `<div class="q-title">${qObj.q}</div><div class="options-grid">`;
+        opts.forEach((o, idx) => { html += `<button class="opt-btn" id="opt-${idx}">${o.t}</button>`; });
+        $('game-stage').innerHTML = html + `</div>`;
+        
+        opts.forEach((o, idx) => {
+            let btn = $(`opt-${idx}`);
+            if(btn) btn.onclick = function() { checkMCQ(this, o.isCorrect, qObj.desc, typeStr); };
+        });
+    }
+    function renderL1() { renderMCQ(GAME.l1Qs[GAME.l1Idx], `Lv.1 基础百事通`, 'basic'); }
+    function renderL4() { renderMCQ(GAME.l4Qs[GAME.l4Idx], `Lv.4 价值观大考`, 'value'); }
+    
+    function checkMCQ(btn, isCorrect, desc, typeStr) {
+        document.querySelectorAll('.opt-btn').forEach(b => b.style.pointerEvents = 'none');
+        btn.classList.add(isCorrect ? 'correct' : 'wrong'); showFB(isCorrect, isCorrect?"回答正确！":"回答错误！", desc, typeStr);
+    }
+
+    /* === L2 工卡全流程 === */
+    function renderL2() { GAME.l2Step = 1; $('ingame-level').innerText = 'Lv.2 工卡全流程'; updateL2UI(); }
+    function updateL2UI() {
+        let content = ''; const s = GAME.l2Step;
+        if(s===1) content = `<h3>收到制卡邮件</h3><button class="btn-primary" style="margin-top:20px;" onclick="l2Process(true, '顺利查收！')">查收邮件</button>`;
+        else if(s===2) content = `<h3>凭短信领临时卡</h3><button class="btn-primary" style="margin-top:20px;" onclick="l2Process(true, '临时卡领取成功！')">去服务中心</button>`;
+        else if(s===3) content = `<h3>选择合规照片</h3><div class="board-cards"><div class="action-card" onclick="l2Process(false, '不能戴口罩！')"><div style="font-size:40px;">😷</div>戴口罩</div><div class="action-card" style="border-color:var(--mi-orange);" onclick="l2Process(true, '审核通过！')"><div style="font-size:40px;">👦</div>免冠正面照</div></div>`;
+        else if(s===4) content = `<h3>制作正式工卡</h3><button class="btn-primary" style="margin-top:20px;" onclick="l2Process(true, '门禁权限已绑定！', true)">刷卡激活</button>`;
+        $('game-stage').innerHTML = `<div class="l2-step-indicator"><div class="l2-dot ${s>=1?'active':''} ${s>1?'done':''}"></div><div class="l2-dot ${s>=2?'active':''} ${s>2?'done':''}"></div><div class="l2-dot ${s>=3?'active':''} ${s>3?'done':''}"></div><div class="l2-dot ${s>=4?'active':''} ${s>4?'done':''}"></div></div><div class="interactive-board">${content}</div>`;
+    }
+    function l2Process(isC, msg, isEnd) {
+        if(!isC) { 
+            playFailSound();
+            showToast("❌ "+msg); 
+            return; 
+        }
+        if(isEnd) {
+            showFB(true, "工卡实操通关！", msg, 'card');
+        } else { 
+            playSuccessSound();
+            showToast("✅ "+msg); 
+            GAME.l2Step++; 
+            updateL2UI(); 
+        }
+    }
+
+    /* === L3 场景流 === */
+    function renderL3() {
+        $('ingame-level').innerText = 'Lv.3 工作台场景流';
+        GAME.l3Target = ['travel', 'reimburse']; GAME.l3Sequence = []; window.l3ErrDesc = "出差必须先走【差旅】，后走【报销】哦！";
+        $('game-stage').innerHTML = `
+            <div class="scenario-box">🎬 <b>场景挑战：</b>去外地出差并报销费用，按顺序点击：</div>
+            <div class="sequence-tray" id="l3-tray"><span style="color:#94a3b8;">操作序列将显示在这里...</span></div>
+            <div class="app-dock">
+                <div class="app-icon" id="l3-btn-travel"><div style="font-size:40px;">✈️</div><span>差旅</span></div>
+                <div class="app-icon" id="l3-btn-public"><div style="font-size:40px;">🏢</div><span>公出</span></div>
+                <div class="app-icon" id="l3-btn-reimburse"><div style="font-size:40px;">💰</div><span>报销</span></div>
+                <div class="app-icon" id="l3-btn-meeting"><div style="font-size:40px;">🤝</div><span>会议</span></div>
+                <div class="app-icon" id="l3-btn-office"><div style="font-size:40px;">📦</div><span>办公</span></div>
+                <div class="app-icon" id="l3-btn-post"><div style="font-size:40px;">📮</div><span>收发室</span></div>
+            </div><div style="text-align:center;"><button class="btn-secondary" onclick="renderL3()">清空重置</button></div>`;
+        
+        $('l3-btn-travel').onclick = () => addL3App('travel', '✈️ 差旅');
+        $('l3-btn-public').onclick = () => addL3App('public_out', '🏢 公出');
+        $('l3-btn-reimburse').onclick = () => addL3App('reimburse', '💰 报销');
+        $('l3-btn-meeting').onclick = () => addL3App('meeting', '🤝 会议');
+        $('l3-btn-office').onclick = () => addL3App('office', '📦 办公');
+        $('l3-btn-post').onclick = () => addL3App('post', '📮 收发室');
+    }
+    
+    function addL3App(id, label) {
+        if(GAME.l3Sequence.length >= 2) return;
+        GAME.l3Sequence.push(id); 
+        $('l3-tray').innerHTML = GAME.l3Sequence.map(x=>`<div class="seq-item">${x==='travel'?'✈️ 差旅':(x==='reimburse'?'💰 报销':(x==='public_out'?'🏢 公出':'📦 其他'))}</div>`).join('');
+        if(GAME.l3Sequence.length === 2) {
+            let correct = GAME.l3Sequence.join() === GAME.l3Target.join();
+            if(correct) {
+                showFB(true, "操作行云流水！", "工作台逻辑拿捏得死死的！", 'work');
+            } else { 
+                showFB(false, "逻辑不对！", window.l3ErrDesc, 'work'); 
+                setTimeout(renderL3, 2000); 
+            }
+        }
+    }
+
+    /* === 游戏结束复盘 (Ending) === */
+    function endGame() {
+        playVictorySound();
+
+        $('game-bar').style.width = '100%';
+        const timeSec = Math.round((Date.now() - GAME.startTime) / 1000);
+        const acc = Math.round((GAME.score / GAME.total) * 100);
+        const pts = GAME.score * 20 + (acc >= 80 ? 50 : 0); 
+
+        USER.plays++; USER.totalQuestions+=GAME.total; USER.correctQuestions+=GAME.score; USER.points+=pts;
+        checkTask('t1'); if(acc>=80) checkTask('t2');
+        
+        MOCK_RANK = MOCK_RANK.filter(u => u.name !== USER.name);
+        MOCK_RANK.push({ name: USER.name, level: getTier(acc, USER.plays), acc: acc, pts: USER.points, isMe: true });
+        MOCK_RANK.sort((a,b) => b.pts - a.pts);
+
+        SafeSave(); renderRank();
+
+        $('res-score').innerText = '+' + pts; $('res-acc').innerText = acc + '%';
+        switchView('game-over');
+    }
+
+    /* ================= AI 陪练模式 ================= */
+    let sparRound = 0;
+    let sparQ = null;
+    function initSparring() {
+        sparRound = 0;
+        $('chat-box').innerHTML = `<div class="msg-row left"><div class="msg-avatar">🐮</div><div class="msg-bubble">宝子，来陪练模式轻松一下！一共5题，无论对错我都会给你详细解析哦！哞~</div></div>`;
+        setTimeout(nextSparringQ, 1000);
+    }
+    
+    function nextSparringQ() {
+        if(sparRound >= 5) {
+            playVictorySound();
+            $('chat-box').innerHTML += `<div class="msg-row left" style="margin-top:15px;"><div class="msg-avatar">🐮</div><div class="msg-bubble">🎉 陪练完成啦！积分已经到账！哞~</div></div>`;
+            $('chat-options').innerHTML = `<button class="chat-opt-btn" onclick="switchView('profile')">查看档案</button><button class="chat-opt-btn" onclick="switchView('game-intro')">返回挑战区</button>`;
+            $('chat-box').scrollTop = $('chat-box').scrollHeight;
+            return;
+        }
+        sparQ = DB.level1[Math.floor(Math.random() * DB.level1.length)];
+        let opts = shuffle(sparQ.options.map((t, i) => ({t, isCorrect: i===sparQ.ans})));
+        
+        $('chat-box').innerHTML += `<div class="msg-row left" style="margin-top:15px;"><div class="msg-avatar">🐮</div><div class="msg-bubble">【第 ${sparRound+1}/5 题】<br>${sparQ.q}</div></div>`;
+        $('chat-box').scrollTop = $('chat-box').scrollHeight;
+        
+        $('chat-options').innerHTML = opts.map((o, idx) => `<button class="chat-opt-btn" id="spar-btn-${idx}">${o.t}</button>`).join('');
+        
+        opts.forEach((o, idx) => {
+            let btn = $(`spar-btn-${idx}`);
+            if(btn) btn.onclick = function() { ansSparring(o.isCorrect, o.t); };
+        });
+    }
+    
+    function ansSparring(isC, text) {
+        $('chat-options').innerHTML = ''; 
+        $('chat-box').innerHTML += `<div class="msg-row right" style="margin-top:15px;"><div class="msg-bubble">${text}</div></div>`;
+        $('chat-box').scrollTop = $('chat-box').scrollHeight;
+        
+        setTimeout(() => {
+            try {
+                if(isC) playSuccessSound(); 
+                else playFailSound(); 
+                
+                let imgSrc = isC ? 'success.jpg' : 'fail.jpg';
+                let imgFallback = `onerror="this.style.display='none'"`;
+                
+                let reply = isC ? `✅ 答对了！天才啊宝子！你要记得：${sparQ.desc} 哞~<br><img src="${imgSrc}" class="chat-img" ${imgFallback}>` : `❌ 哎呀选错了。其实是这样的：${sparQ.desc} 哞~<br><img src="${imgSrc}" class="chat-img" ${imgFallback}>`;
+                
+                $('chat-box').innerHTML += `<div class="msg-row left" style="margin-top:15px;"><div class="msg-avatar">🐮</div><div class="msg-bubble" style="${isC?'color:var(--success);':'color:var(--danger);'}">${reply}</div></div>`;
+                $('chat-box').scrollTop = $('chat-box').scrollHeight;
+                
+                if(isC) { USER.points += 10; SafeSave(); }
+            } catch(e) {
+                console.error("Sparring Reply Error", e);
+            } finally {
+                sparRound++;
+                setTimeout(nextSparringQ, 3000); 
+            }
+        }, 800);
+    }
+
+    /* ================= 彩蛋: Are You OK ================= */
+    function unlockAreYouOk() {
+        let code = prompt("请输入隐藏关卡暗号：");
+        if(code && code.toLowerCase() === 'areyouok') {
+            showToast("🔑 暗号正确！进入隐藏关卡！");
+            switchView('areyouok');
+            loadAyokQ();
+        } else {
+            showToast("❌ 暗号不对哦，去梗百科找找线索！");
+        }
+    }
+    let ayokIdx = 0;
+    function loadAyokQ() {
+        if(ayokIdx >= DB.areyouok.length) {
+            playVictorySound();
+            showToast("🎉 彩蛋通关！获得专属【米粉勋章】！");
+            if(!USER.badges.includes('areyouok')) USER.badges.push('areyouok');
+            USER.points += 200; SafeSave();
+            setTimeout(() => switchView('profile'), 1500);
+            return;
+        }
+        let q = DB.areyouok[ayokIdx];
+        let opts = shuffle(q.options.map((t, i) => ({t, isC: i===q.ans})));
+        $('ayok-stage').innerHTML = `<div style="font-size:24px; margin-bottom:20px; font-weight:bold;">${q.q}</div>
+            <div style="display:flex; justify-content:center; gap:20px; flex-wrap:wrap;">
+                ${opts.map((o, idx) => `<button class="btn-secondary" id="ayok-btn-${idx}" style="font-size:18px; padding:15px 30px; background:transparent; border-color:#cbd5e1; color:#fff;">${o.t}</button>`).join('')}
+            </div>`;
+        opts.forEach((o, idx) => { $(`ayok-btn-${idx}`).onclick = () => checkAyok(o.isC); });
+    }
+    function checkAyok(isC) {
+        if(isC) { playSuccessSound(); showToast("✅ 正确！Are You OK！"); ayokIdx++; loadAyokQ(); }
+        else { playFailSound(); showToast("❌ 错啦！重来一次！"); }
+    }
+
+    /* ================= 社区互助 ================= */
+    function askCommunity() {
+        const input = $('comm-input').value.trim();
+        if(!input) return showToast("❌ 写点什么再召唤我吧！");
+        
+        $('comm-input').value = '';
+        $('post-feed').insertAdjacentHTML('afterbegin', `<div class="post-card">
+            <div class="post-header"><div class="post-avatar">${USER.skin==='cool'?'😎':'👦'}</div><div><div style="font-weight: bold;">${USER.name}</div><div style="font-size:12px;color:var(--text-sub)">刚刚</div></div></div>
+            <div style="font-size:18px; font-weight:bold; margin-bottom:10px;">${input}</div>
+            <div class="post-reply"><span style="font-weight: bold; color: var(--vertex-ai);">🤖 AI 哞哞 分析中...</span></div>
+        </div>`);
+        checkTask('t3');
+        
+        setTimeout(() => {
+            const replyNode = $('post-feed').firstElementChild.querySelector('.post-reply');
+            replyNode.innerHTML = `<span style="font-weight: bold; color: var(--vertex-ai);">🤖 AI 哞哞 官方解答：</span><br>关于这个问题，根据小米最新制度规定，建议直接前往【新手装备库】搜索相关政策，或者在工作台询问行政小助手哦！干货满满，绝对靠谱！哞~`;
+        }, 1500);
+    }
+
+    /* ================= 备忘录 工具 ================= */
+    function saveMemo() {
+        USER.memo = $('memo-input').value;
+        SafeSave();
+        showToast("✅ 备忘录保存成功！");
+    }
+
+    /* ================= AI 生成专属报告 ================= */
+    function generateAIReport() {
+        $('ai-modal').style.display = 'flex';
+        $('ai-close-btn').style.display = 'none';
+        $('ai-final-btns').style.display = 'none';
+        const typeArea = $('ai-typing-area');
+        typeArea.innerText = '';
+        
+        const acc = USER.totalQuestions===0?0:Math.round((USER.correctQuestions/USER.totalQuestions)*100);
+        let textToType = `正在调用 Vertex AI 引擎...\n分析玩家 [${USER.name}] 的成长数据...\n\n`;
+        textToType += `📊 基础分析完成：\n- 累计积分：${USER.points}\n- 综合正确率：${acc}%\n- 连续作战：${USER.streak}天\n\n`;
+        textToType += `🧠 能力雷达解析：\n`;
+        if(USER.radar.basic < 60) textToType += `【基础信息】存在盲区，建议复习《薪酬个税指南》。\n`;
+        if(USER.radar.work > 80) textToType += `【工作台熟练度】极高，表现出了卓越的办事效率！\n`;
+        textToType += `\n✨ AI 最终评价：潜力无限的Z世代纯血小米人！保持热爱，共赴星辰大海！`;
+
+        let i = 0;
+        let intv = setInterval(() => {
+            typeArea.innerText += textToType.charAt(i);
+            i++;
+            if(i >= textToType.length) {
+                clearInterval(intv);
+                $('ai-close-btn').style.display = 'block';
+                $('ai-final-btns').style.display = 'block';
+                typeArea.style.borderRight = 'none';
+            }
+        }, 40);
+    }
+
+    /* ================= 其他原有功能 (Shop/Props) ================= */
+    function useHint() {
+        if(USER.inventory.hint <= 0) return showToast("❌ 提示卡不足，去补给站兑换吧！");
+        if($('ingame-level').innerText.includes('Lv.1') || $('ingame-level').innerText.includes('Lv.4')) {
+            USER.inventory.hint--; SafeSave();
+            const opts = document.querySelectorAll('.opt-btn');
+            for(let btn of opts) { if(!btn.classList.contains('disabled')) { btn.classList.add('disabled'); showToast("💡 已为你排除一个错误答案！"); break; } }
+        } else {
+            showToast("❌ 提示卡只能在选择题关卡使用哦！");
+        }
+    }
+    function useShield() {
+        if(USER.inventory.shield <= 0) return showToast("❌ 豁免卡不足！");
+        if(GAME.shieldActive) return showToast("🛡️ 豁免卡已激活，大胆选！");
+        USER.inventory.shield--; GAME.shieldActive = true; SafeSave(); showToast("🛡️ 豁免卡已激活！答错不扣分！");
+    }
+    
+    function buyItem(type, cost) { 
+        if(USER.points >= cost) { 
+            USER.points -= cost; USER.inventory[type]++; SafeSave(); 
+            showToast(`✅ 兑换成功！消耗了 ${cost} 积分，道具已入包。`); 
+        } 
+        else showToast("❌ 积分不够啦，多去闯关赚积分吧！"); 
+    }
+    function buySkin() { 
+        if(USER.skin === 'cool') return showToast("❌ 已经是酷炫牛牛啦！"); 
+        if(USER.points >= 500) { 
+            USER.points -= 500; USER.skin = 'cool'; SafeSave(); 
+            showToast("✅ 兑换成功！哞哞戴上了拉风的墨镜😎"); 
+        } 
+        else showToast("❌ 积分不足500哦！快去赚积分！"); 
+    }
+    
+    function closeModal(id) { $(id).style.display = 'none'; }
+    
+    /* ================= 装备库(防丢失渲染机制) ================= */
+    function renderKB() {
+        try {
+            const cats = [...new Set(DB.kb.map(i => i.cat))];
+            $('kb-cats').innerHTML = cats.map((c, i) => `<div class="kb-cat ${i===0?'active':''}" id="cat-${i}">${c}</div>`).join('');
+            cats.forEach((c, i) => { 
+                let el = $(`cat-${i}`);
+                if(el) el.onclick = function() { filterKB(c, this); }; 
+            });
+            filterKB(cats[0], $(`cat-0`));
+        } catch(e) { console.error("KB Render Error:", e); }
+    }
+    function filterKB(cat, el) {
+        if(el) { document.querySelectorAll('.kb-cat').forEach(e => e.classList.remove('active')); el.classList.add('active'); }
+        let fList = DB.kb.filter(i => i.cat === cat);
+        $('kb-list').innerHTML = fList.map(item => `<div class="kb-item" id="kb-item-${item.id}"><h3>${item.title}</h3><p>${item.desc}</p></div>`).join('');
+        fList.forEach(item => { let el = $(`kb-item-${item.id}`); if(el) el.onclick = () => openDoc(item.id); });
+    }
+    
+    let curDoc = '';
+    function openDoc(id) {
+        const doc = DB.kb.find(i => i.id === id); curDoc = id;
+        $('doc-title').innerText = doc.title; $('doc-desc').innerText = doc.desc; $('doc-body').innerHTML = doc.body;
+        $('doc-modal').style.display = 'flex'; updateFavBtn();
+    }
+
+    function toggleFav() {
+        if(!Array.isArray(USER.favDocs)) USER.favDocs = [];
+        if(USER.favDocs.includes(curDoc)) { 
+            USER.favDocs = USER.favDocs.filter(i => i !== curDoc); 
+            showToast("💔 已取消收藏"); 
+        } else { 
+            USER.favDocs.push(curDoc); 
+            showToast("⭐ 收藏干货成功！可以在档案里查看！"); 
+            checkTask('t3');
+        }
+        SafeSave(); 
+        updateFavBtn();
+    }
+    function updateFavBtn() {
+        const b = $('btn-fav');
+        if(!Array.isArray(USER.favDocs)) USER.favDocs = [];
+        if(USER.favDocs.includes(curDoc)) { b.innerHTML = "已收藏 ⭐"; b.style.background = "#fff"; b.style.color = "var(--mi-orange)"; b.style.border = "2px solid var(--mi-orange)"; } 
+        else { b.innerHTML = "⭐ 收藏本文档"; b.style.background = ""; b.style.color = ""; b.style.border = "none"; }
+    }
+    function renderFavs() {
+        const l = $('fav-list');
+        if(!Array.isArray(USER.favDocs) || USER.favDocs.length === 0) { 
+            l.innerHTML = `<div style="color:var(--text-sub); padding:30px; text-align:center; font-size:16px;">暂无收藏，快去左侧装备库看看吧！</div>`; 
+            return; 
+        }
+        let html = '';
+        USER.favDocs.forEach(id => { 
+            const d = DB.kb.find(i => i.id === id); 
+            if(d) {
+                html += `<div class="action-card" style="width:100%; border:1px solid #e2e8f0; margin-bottom:10px; display:block; padding:15px; font-size:16px;" onclick="switchView('kb'); setTimeout(()=>openDoc('${id}'),300)">📖 ${d.title}</div>`;
+            }
+        });
+        l.innerHTML = html;
+    }
+
+    /* ================= 任务与排行防丢失 ================= */
+    function renderTasks() {
+        $('task-list').innerHTML = DB.tasks.map(t => `<div class="task-item"><div><div style="font-weight:900; margin-bottom:8px; font-size:18px;">${t.name}</div><div style="color:var(--text-sub);">${t.desc}</div></div><div>${t.done ? '<span style="color:var(--success);font-weight:bold;font-size:18px;">已完成 ✅</span>' : `<span style="color:var(--mi-orange);font-weight:bold;font-size:16px;background:var(--mi-orange-light);padding:8px 15px;border-radius:12px;">+${t.pts} 积分</span>`}</div></div>`).join('');
+    }
+    function checkTask(id) { const t = DB.tasks.find(x => x.id === id); if(t && !t.done) { t.done = true; USER.points += t.pts; showToast(`🎉 完成任务【${t.name}】，+${t.pts} 积分！`); SafeSave(); renderTasks(); } }
+    function refreshTasks() { showToast("✅ 刷新成功！每日任务已重置。"); DB.tasks.forEach(t => t.done = false); renderTasks(); }
+    
+    function renderRank() {
+        try {
+            if(!MOCK_RANK.find(u => u.isMe)) MOCK_RANK.push({ name: USER.name, level: getTier(0,0), acc: 0, pts: USER.points, isMe: true });
+            else { let m = MOCK_RANK.find(u => u.isMe); m.name = USER.name; m.pts = USER.points; m.level = getTier(USER.totalQuestions?Math.round(USER.correctQuestions/USER.totalQuestions*100):0, USER.plays); }
+            MOCK_RANK.sort((a,b) => b.pts - a.pts);
+            $('rank-tbody').innerHTML = MOCK_RANK.map((u, i) => {
+                let icon = i + 1; if(i===0) icon='<span style="color:#f59e0b;font-size:32px;">🥇</span>'; if(i===1) icon='<span style="color:#94a3b8;font-size:32px;">🥈</span>'; if(i===2) icon='<span style="color:#d97706;font-size:32px;">🥉</span>';
+                if(u.isMe) $('my-rank-pos').innerText = i + 1;
+                return `<tr class="${u.isMe?'user-row':''}"><td>${icon}</td><td>${u.isMe?'👦':'👤'} ${u.name}</td><td><span class="level-badge" style="font-size:14px;padding:8px 16px;">${u.level}</span></td><td style="color:var(--success);">${u.acc}%</td><td style="color:var(--mi-orange);font-weight:900;font-size:24px;">${u.pts}</td></tr>`;
+            }).join('');
+        } catch(e) { console.error("Rank Error:", e); }
+    }
+
+    /* 初始化入口：加载开场动画 */
+    window.onload = () => { loadData(); }; 
+
+</script>
+</body>
+</html>
